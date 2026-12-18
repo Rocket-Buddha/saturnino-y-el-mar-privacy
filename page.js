@@ -1,4 +1,6 @@
-const links = [...document.querySelectorAll('.menu a')];
+const menu = document.querySelector('.menu');
+const links = [...menu.querySelectorAll('a')];
+menu.classList.add('ready');
 const sections = links.map(link => document.querySelector(link.hash));
 const otherLanguage = document.querySelector('.languages a:not([aria-current])');
 const base = otherLanguage.getAttribute('href');
@@ -9,7 +11,8 @@ const ids = document.documentElement.lang === 'es'
 let lastIndex = -1;
 function currentSection() {
   let index = 0;
-  const boundary = Math.max(104, Math.min(230, innerHeight * .32));
+  const boundary = Math.max(120, Math.min(230, innerHeight * .32));
+  menu.classList.toggle('docked', menu.getBoundingClientRect().top <= .5);
   sections.forEach((section, i) => {
     if (section.getBoundingClientRect().top <= boundary) index = i;
   });
@@ -21,7 +24,8 @@ function currentSection() {
     });
     lastIndex = index;
   }
-  otherLanguage.href = base + (index > 0 || scrollY > 250 ? '#' + ids[index] : '');
+  const destination = base + (index > 0 || scrollY > 250 ? '#' + ids[index] : '');
+  if (otherLanguage.getAttribute('href') !== destination) otherLanguage.setAttribute('href', destination);
 }
 window.addEventListener('scroll', currentSection, {passive:true});
 window.addEventListener('resize', currentSection);
